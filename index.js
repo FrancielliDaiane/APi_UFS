@@ -1,35 +1,33 @@
 import colecaoUf from "./dados/dados.js";
 import express from 'express';
+import {buscarUfs, buscarUfPorId, buscarUfsPorNome } from './servicos/servico.js';
 
 const app = express();
 
-app.get('/ufs', (req, res) => { 
-    res.json(colecaoUf)
+app.get ('/ufs', (req,res) =>{
+    const nomeUf = req.query.busca;
+    const resultado = nomeUf ? buscarUfsPorNome(nomeUf) : colecaoUf;
+
+    if (resultado.length > 0){
+        res.json(resultado);
+    } else {
+        res.status(404).send({"erro": "Nenhuma Uf enontrada "});
+    }
 });
 
 app.get('/ufs/:iduf', (req, res) =>{
-    const idUF = parseInt(req.params.iduf);
-    let mensagemErro = '';
-    let uf;
-    
-    if (!(isNaN(idUF))) {
-        uf = colecaoUf.find(u => u.id === idUF)
-        if(!uf){
-            mensagemErro = 'UF não encontrada';
-        }
-    }else {
-        mensagemErro = 'Requisição inválida'
-    }
+    const uf = buscarUfPorId(req.params.iduf);
 
     if (uf) {
         res.json(uf);
-    }else {
-        res.status(404).json({ "erro" : mensagemErro});
-    }
-})
+    }else if (isNaN(parseInt(req.params.iduf))) {
+        res.status(400).send({"erro": "requisição inválida"});
+    }else{
+           res.status(404).send({"erro": "UF não encontrada"});
+        }
+    });
 
 app.listen(8080, () => {
-    let data = new Date();
-    console.log('Servidor iniciando na porta 8080 em: ' + data);
+    console.log('Servidor iniciando na porta 8080');
 });
 

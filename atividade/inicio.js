@@ -1,6 +1,5 @@
-import colecaoAluno from "./dados/dadosaluno.js";
+import colecaoAluno from './dadosaluno.js';
 import express from 'express';
-import colecaoAluno from "./dadosaluno.js";
 
 const app = express();
 
